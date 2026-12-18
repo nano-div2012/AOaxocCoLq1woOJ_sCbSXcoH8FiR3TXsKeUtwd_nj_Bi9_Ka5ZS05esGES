@@ -1,11 +1,254 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<title>Deep GPT v2.3.0 — By Kiyo</title>
+<style>
+:root{--theme:#ff3030;--glow:rgba(255,48,48,.28);--dim:rgba(255,48,48,.13);--bg:#090909;--bg2:#141414;--bg3:#202020;--text:#eee;--muted:#929292;--user:#211d2d;--ai:#171f2d;--radius:16px;--wallpaper:none;--brightness:80%;--font-size:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{font-size:var(--font-size)}
+button,input{font:inherit}button{cursor:pointer}
+#loginScreen{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:22px;background:radial-gradient(ellipse at 50% 30%,var(--dim),transparent 55%),var(--bg)}
+.brand{font-size:clamp(34px,9vw,48px);font-weight:900;letter-spacing:-2px;color:var(--theme);text-shadow:0 0 28px var(--glow);animation:logoPulse 2.8s ease-in-out infinite}
+.sub{color:var(--muted);font-size:12px;letter-spacing:2px;margin:5px 0 26px}
+.login-card{width:min(100%,390px);padding:23px;background:var(--bg2);border:1px solid #ffffff14;border-radius:22px;box-shadow:0 20px 70px #0009;animation:rise .45s ease}
+.login-card h2{text-align:center;color:var(--theme);font-size:18px;margin-bottom:16px}
+.field{width:100%;padding:13px 14px;margin:6px 0;background:var(--bg);border:1px solid #ffffff1c;border-radius:11px;color:var(--text);outline:none}
+.field:focus{border-color:var(--theme);box-shadow:0 0 0 3px var(--dim)}
+.primary{border:0;border-radius:11px;background:var(--theme);color:white;padding:12px 16px;font-weight:750;transition:.2s}
+.primary:active{transform:scale(.97)}
+.full{width:100%;margin-top:10px}
+.switch{text-align:center;color:var(--muted);font-size:13px;margin-top:15px}
+.link{color:var(--theme);text-decoration:underline;cursor:pointer}
+#healthbar{display:none;width:min(100%,350px);margin-top:20px}
+.healthline{height:9px;border-radius:9px;background:#292929;overflow:hidden;border:1px solid #ffffff14}
+#healthFill{height:100%;width:0;background:var(--theme);box-shadow:0 0 12px var(--glow);transition:width .12s}
+#healthText{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
+#app{height:100%;display:none;flex-direction:column;position:relative;background-image:linear-gradient(#090909 var(--brightness),#090909 var(--brightness)),var(--wallpaper);background-size:cover;background-position:center}
+#app.active{display:flex}
+.topbar{height:56px;flex-shrink:0;background:var(--bg2);display:flex;align-items:center;justify-content:space-between;padding:0 13px;border-bottom:1px solid #ffffff10;z-index:5}
+.topgroup{display:flex;align-items:center;gap:8px}
+.iconbtn{width:36px;height:36px;border-radius:50%;border:1px solid #ffffff12;background:var(--bg3);color:var(--text);font-size:17px}
+.iconbtn:hover{border-color:var(--theme);color:var(--theme)}
+.top-title{font-weight:800;color:var(--theme);font-size:15px}
+.devmark{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin-left:4px;border-radius:50%;background:#d71920;color:white;font-size:10px;font-weight:900;box-shadow:0 0 8px #e11d48;vertical-align:middle;animation:markPulse 2s infinite}
+.limitbar{height:4px;background:#292929;flex-shrink:0}
+#limitFill{height:100%;width:0;background:var(--theme);transition:width .3s}
+.chat-area{flex:1;overflow-y:auto;padding:17px 14px 20px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth;background-image:var(--wallpaper);background-size:cover;background-position:center}
+.welcome{margin:auto;text-align:center;max-width:320px;padding:20px;animation:rise .6s ease}
+.welcome .brand{font-size:48px}
+.welcome p{color:var(--muted);margin-top:10px}
+.bubble{max-width:88%;padding:12px 15px;border-radius:var(--radius);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;animation:rise .22s ease}
+.bubble.user{align-self:flex-end;background:var(--user);border:1px solid var(--theme);border-bottom-right-radius:5px}
+.bubble.ai{align-self:flex-start;background:var(--ai);border:1px solid #ffffff14;border-bottom-left-radius:5px}
+.bubble .meta{font-size:10px;color:var(--muted);margin-top:7px}
+.typing{display:flex;gap:5px;align-self:flex-start;padding:13px 17px;background:var(--ai);border-radius:15px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--theme);animation:dot .7s infinite alternate}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+.input-area{display:flex;gap:8px;align-items:center;padding:10px 12px;background:var(--bg2);border-top:1px solid #ffffff10}
+.plus{height:39px;width:39px;flex-shrink:0;border-radius:50%;border:1.5px solid var(--theme);color:var(--theme);background:transparent;font-size:23px}
+#chatInput{min-width:0;flex:1;border:1px solid #ffffff16;background:var(--bg);border-radius:22px;padding:11px 15px;color:var(--text);outline:none}
+#chatInput:focus{border-color:var(--theme)}
+.send{width:39px;height:39px;border:0;border-radius:50%;background:var(--theme);color:white;font-size:18px}
+.bottom-nav{height:61px;flex-shrink:0;background:var(--bg2);border-top:1px solid #ffffff10;display:flex;justify-content:space-around;align-items:center;padding-bottom:env(safe-area-inset-bottom)}
+.nav-item{flex:1;text-align:center;color:var(--muted);font-size:10px;padding:6px 2px;cursor:pointer}
+.nav-item b{display:block;font-size:20px;margin-bottom:2px;font-weight:500}
+.nav-item.active{color:var(--theme);background:var(--dim);border-radius:12px}
+.sidebar-overlay{position:fixed;inset:0;background:#0009;z-index:20;opacity:0;pointer-events:none;transition:.25s}
+.sidebar{position:fixed;z-index:21;left:0;top:0;bottom:0;width:min(290px,84vw);background:var(--bg2);transform:translateX(-105%);transition:.28s;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.sidebar.open{transform:translateX(0)}.sidebar-overlay.open{opacity:1;pointer-events:auto}
+.panel-head{height:56px;display:flex;align-items:center;gap:12px;padding:0 15px;border-bottom:1px solid #ffffff12;font-weight:750}
+.panel-head strong{color:var(--theme);flex:1}
+.sidebar-user{padding:16px;border-bottom:1px solid #ffffff12}
+.sidebar-title{padding:14px 15px 7px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px}
+#historyList{padding:0 9px;overflow:auto;flex:1}
+.history-item{padding:11px;border-radius:9px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.history-item:hover{background:var(--dim);color:var(--theme)}
+.panel{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;flex-direction:column;overflow:auto}
+.panel.open{display:flex}
+.panel-content{padding:17px;overflow:auto;flex:1}
+.section{margin-bottom:24px}
+.section h3{font-size:13px;color:var(--theme);letter-spacing:.7px;text-transform:uppercase;margin-bottom:11px}
+.theme-row,.bubble-row{display:flex;gap:10px;flex-wrap:wrap}
+.theme-dot{width:34px;height:34px;border-radius:50%;border:2px solid #ffffff20}
+.theme-dot.active,.bubble-dot.active{outline:2px solid white;outline-offset:3px}
+.bubble-dot{width:34px;height:34px;border-radius:9px;border:2px solid #ffffff20}
+.setting-row{background:var(--bg2);padding:13px;border:1px solid #ffffff0d;border-radius:12px;margin:8px 0}
+.setting-row label{display:block;font-size:13px;margin-bottom:8px}
+.setting-row input[type=range]{width:100%;accent-color:var(--theme)}
+.action-row{display:flex;gap:8px;flex-wrap:wrap}
+.secondary{background:var(--bg3);color:var(--text);border:1px solid #ffffff1a;padding:9px 12px;border-radius:9px;font-size:12px}
+.profile-card{display:flex;align-items:center;gap:13px;background:var(--bg2);padding:16px;border-radius:14px;margin-bottom:18px}
+.avatar{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--dim);color:var(--theme);font-size:22px}
+.profile-name{font-weight:750}.muted{color:var(--muted);font-size:12px}
+.project-empty{text-align:center;color:var(--muted);padding:55px 15px}
+.file-row{display:flex;gap:10px;align-items:center;padding:12px;background:var(--bg2);border-radius:10px;margin:8px 0}
+.file-row span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.alert-popup{position:fixed;z-index:40;right:12px;top:62px;width:min(310px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:var(--bg2);border:1px solid var(--theme);border-radius:14px;padding:15px;display:none;box-shadow:0 12px 35px #000b;animation:rise .2s}
+.alert-popup.open{display:block}.alert-popup h3{color:var(--theme);font-size:14px;margin-bottom:10px}.alert-popup p{font-size:12px;color:var(--muted);line-height:1.55;margin:7px 0}
+.toast{position:fixed;z-index:100;left:50%;bottom:85px;transform:translateX(-50%);background:#242424;border:1px solid var(--theme);border-radius:10px;padding:10px 15px;font-size:12px;max-width:90%;display:none}
+.toast.show{display:block;animation:rise .2s}
+.preview{max-width:100%;max-height:240px;border-radius:10px;margin-top:8px}
+@keyframes logoPulse{50%{transform:scale(1.025);opacity:.82}}
+@keyframes markPulse{50%{box-shadow:0 0 3px #e11d48;transform:scale(.92)}}
+@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes dot{to{transform:translateY(-5px);opacity:.4}}
+@media(min-width:700px){.chat-area{padding-left:max(18px,calc((100vw - 760px)/2));padding-right:max(18px,calc((100vw - 760px)/2))}.input-area{padding-left:max(12px,calc((100vw - 760px)/2));padding-right:max(12px,calc((100vw - 760px)/2))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
+<body>
+<section id="loginScreen">
+  <div class="brand">Deep GPT</div><div class="sub">v2.3.0 · BY KIYO</div>
+  <div class="login-card">
+    <h2 id="loginTitle">Daftar akun lokal</h2>
+    <input class="field" id="accountName" maxlength="24" autocomplete="nickname" placeholder="Nama kamu">
+    <input class="field" id="accountEmail" type="email" autocomplete="email" placeholder="Akun Google / email">
+    <input class="field" id="accountPass" type="password" autocomplete="off" placeholder="Password khusus Deep GPT">
+    <button class="primary full" id="authButton">Daftar</button>
+    <div class="switch" id="authSwitch">Sudah punya akun? <span class="link" id="switchAuth">Masuk</span></div>
+    <p class="muted" style="margin-top:14px;line-height:1.5">Mode demo satu perangkat. Password khusus ini bukan password Google. Jangan gunakan password akun asli.</p>
+  </div>
+  <div id="healthbar"><div class="healthline"><div id="healthFill"></div></div><div id="healthText">Memeriksa akun… 0%</div></div>
+</section>
+
+<main id="app">
+  <header class="topbar">
+    <div class="topgroup"><button class="iconbtn" id="menuBtn" aria-label="Buka riwayat">☰</button></div>
+    <div class="top-title">Deep GPT <span id="devBadge" class="devmark" hidden title="Developer terverifikasi">✓</span></div>
+    <div class="topgroup"><button class="iconbtn" id="helpBtn" aria-label="Bantuan">!</button><button class="iconbtn" id="newChatBtn" aria-label="Chat baru">✎</button></div>
+  </header>
+  <div class="limitbar" id="limitBar"><div id="limitFill"></div></div>
+  <section class="chat-area" id="chatArea">
+    <div class="welcome" id="welcome"><div class="brand">Deep GPT</div><p id="greeting">Selamat datang.</p><p class="muted">Tanyakan sesuatu untuk memulai percakapan.</p></div>
+  </section>
+  <footer class="input-area">
+    <button class="plus" id="plusBtn" aria-label="Lampiran">+</button>
+    <input id="chatInput" type="text" placeholder="Kirim pesan ke Deep GPT…" autocomplete="off">
+    <button class="send" id="sendBtn" aria-label="Kirim">➤</button>
+  </footer>
+  <nav class="bottom-nav">
+    <div class="nav-item active" data-tab="chat"><b>◉</b>Chat</div>
+    <div class="nav-item" data-tab="projects"><b>▣</b>File Proyek</div>
+    <div class="nav-item" data-tab="empty"><b>◇</b>Kosong</div>
+    <div class="nav-item" data-tab="settings"><b>⚙</b>Setting</div>
+  </nav>
+</main>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="panel-head"><strong>Deep GPT</strong><button class="iconbtn" id="closeSidebar">×</button></div>
+  <div class="sidebar-user" id="sidebarUser">Pengguna</div>
+  <div class="sidebar-title">Riwayat obrolan</div>
+  <div id="historyList"></div>
+  <div style="padding:13px"><button class="secondary" id="logoutBtn" style="width:100%">Keluar akun</button></div>
+</aside>
+
+<section class="panel" id="settingsPanel">
+  <div class="panel-head"><button class="iconbtn" data-close="settingsPanel">←</button><strong>Setting & Profil</strong></div>
+  <div class="panel-content">
+    <div class="profile-card"><div class="avatar">●</div><div><div class="profile-name" id="profileName">Member</div><div class="muted" id="profileEmail"></div><div class="muted" id="profileRole">Member</div></div></div>
+    <div class="section"><h3>Tema warna</h3><div class="theme-row" id="themeChoices"></div></div>
+    <div class="section"><h3>Tema bubble chat</h3><div class="bubble-row" id="bubbleChoices"></div></div>
+    <div class="section"><h3>Wallpaper</h3><div class="setting-row"><div class="muted">Wallpaper aktif tersimpan di perangkat ini.</div><div class="action-row" style="margin-top:10px"><button class="secondary" id="wallDefault">Default</button><button class="secondary" id="wallChoose">Pilih foto</button><button class="secondary" id="wallDelete">Hapus tersimpan</button></div><label style="margin-top:12px">Kecerahan: <span id="brightnessValue">80%</span></label><input id="brightness" type="range" min="1" max="100" value="80"></div></div>
+    <div class="section"><h3>Bahasa</h3><div class="action-row"><button class="secondary" data-lang="id">Indonesia</button><button class="secondary" data-lang="en">English</button><button class="secondary" data-lang="jp">日本語</button></div></div>
+    <div class="section"><h3>Ukuran teks</h3><div class="setting-row"><input id="fontSize" type="range" min="12" max="20" value="14"><span id="fontValue" class="muted">14px</span></div></div>
+    <div class="section"><h3>Informasi aplikasi</h3><div class="setting-row muted">Deep GPT v2.3.0<br>By Kiyo<br>Antarmuka lokal satu file. Layanan AI, autentikasi aman, penyimpanan cloud, dan verifikasi developer memerlukan backend.</div></div>
+  </div>
+</section>
+
+<section class="panel" id="projectsPanel">
+  <div class="panel-head"><button class="iconbtn" data-close="projectsPanel">←</button><strong>File Proyek</strong></div>
+  <div class="panel-content" id="projectList"><div class="project-empty">File yang kamu pilih akan tampil di sini selama sesi ini.</div></div>
+</section>
+<section class="panel" id="emptyPanel">
+  <div class="panel-head"><button class="iconbtn" data-close="emptyPanel">←</button><strong>Menu</strong></div>
+  <div class="panel-content"><div class="project-empty">Slot ini sengaja dikosongkan untuk fitur mendatang.</div></div>
+</section>
+
+<div class="alert-popup" id="helpPopup">
+  <h3>Bantuan Deep GPT</h3>
+  <p><b>/help</b> — menampilkan bantuan.</p>
+  <p><b>/Pin deskripsi</b> — membuat tautan pencarian gambar (memerlukan koneksi layanan gambar).</p>
+  <p><b>/Png deskripsi</b> — menyiapkan permintaan pembuatan gambar; generator belum terhubung di file lokal ini.</p>
+  <p><b>/Hd 720p</b> — panduan peningkatan resolusi; pemrosesan video memerlukan layanan khusus.</p>
+  <p>Perintah tersembunyi tidak dicantumkan di panel ini. Tidak ada fitur yang dapat membuka pakaian, membuat konten seksual eksplisit, atau merekonstruksi bagian gambar/video yang sengaja disensor.</p>
+  <p>Untuk AI sungguhan, hubungkan backend/API melalui server. Jangan menaruh API key rahasia di file HTML.</p>
+</div>
+<div class="toast" id="toast"></div>
+<input type="file" id="imageInput" accept="image/*" hidden>
+<input type="file" id="fileInput" accept=".pdf,.txt,.doc,.docx,.zip,.json,.js,.html,.css,image/*,video/*" hidden>
+<input type="file" id="wallInput" accept="image/*" hidden>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const STORE = {users:'dgpt_users_v1',session:'dgpt_session_v1',chats:'dgpt_chats_v1',settings:'dgpt_settings_v1'};
+const THEMES=['#ff3030','#9b59b6','#e67e22','#3498db','#2ecc71','#e91e63','#00cfe8'];
+const BUBBLES=['#211d2d','#16213e','#0f3460','#1b1b2f','#2d132c','#3a1c1c','glass'];
+let registerMode=true, user=null, chats=[], currentChat=null, settings={theme:THEMES[0],bubble:BUBBLES[0],lang:'id',brightness:80,font:14,wallpaper:''}, msgCount=0, selectedFiles=[];
+function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
+function write(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{toast('Penyimpanan perangkat penuh.')}} 
+function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2600)}
+function applySettings(){document.documentElement.style.setProperty('--theme',settings.theme);document.documentElement.style.setProperty('--glow',hexAlpha(settings.theme,.3));document.documentElement.style.setProperty('--dim',hexAlpha(settings.theme,.14));document.documentElement.style.setProperty('--user',settings.bubble==='glass'?'rgba(255,255,255,.09)':settings.bubble);document.documentElement.style.setProperty('--brightness',settings.brightness+'%');document.documentElement.style.setProperty('--font-size',settings.font+'px');if(settings.wallpaper){const url=settings.wallpaper;document.documentElement.style.setProperty('--wallpaper',`url("${url}")`)}else document.documentElement.style.setProperty('--wallpaper','none');$('brightness').value=settings.brightness;$('brightnessValue').textContent=settings.brightness+'%';$('fontSize').value=settings.font;$('fontValue').textContent=settings.font+'px';write(STORE.settings,settings)}
+function hexAlpha(hex,a){const v=parseInt(hex.slice(1),16);return `rgba(${v>>16},${(v>>8)&255},${v&255},${a})`}
+function updateAuthUI(){$('loginTitle').textContent=registerMode?'Daftar akun lokal':'Masuk';$('authButton').textContent=registerMode?'Daftar':'Masuk';$('authSwitch').innerHTML=registerMode?'Sudah punya akun? <span class="link" id="switchAuth">Masuk</span>':'Belum punya akun? <span class="link" id="switchAuth">Daftar</span>';$('switchAuth').onclick=()=>{registerMode=!registerMode;updateAuthUI()}}
+$('switchAuth').onclick=()=>{registerMode=false;updateAuthUI()};
+$('authButton').onclick=authenticate;
+async function hashPassword(value){const bytes=new TextEncoder().encode(value);const digest=await crypto.subtle.digest('SHA-256',bytes);return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function authenticate(){const name=$('accountName').value.trim(),email=$('accountEmail').value.trim().toLowerCase(),pass=$('accountPass').value;if(!name||!email||!pass){toast('Isi nama, email, dan password khusus aplikasi.');return}if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){toast('Format email belum benar.');return}
+const users=read(STORE.users,[]),passwordHash=await hashPassword(pass);
+if(registerMode){if(users.some(x=>x.email===email)){toast('Akun sudah terdaftar. Silakan masuk.');return}users.push({name,email,passwordHash});write(STORE.users,users);toast('Pendaftaran lokal berhasil. Silakan masuk.');registerMode=false;updateAuthUI();$('accountPass').value='';return}
+const found=users.find(x=>x.email===email&&x.passwordHash===passwordHash);if(!found){toast('Data login tidak cocok.');return}
+user={name:found.name,email:found.email,role:'member'};
+/* Hak developer hanya diberikan oleh server setelah verifikasi aman. */
+try{const response=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,password:pass})});if(response.ok){const auth=await response.json();if(auth&&auth.role==='developer'&&auth.verified===true){user.role='developer';user.developerToken=auth.token||null}}}catch(_){}
+write(STORE.session,user);loginProgress()}
+function loginProgress(){ $('loginScreen').querySelector('.login-card').style.display='none';$('healthbar').style.display='block';let n=0;const timer=setInterval(()=>{n=Math.min(100,n+Math.ceil(Math.random()*13));$('healthFill').style.width=n+'%';$('healthText').textContent=`Memeriksa akun… ${n}%`;if(n>=100){clearInterval(timer);setTimeout(enterApp,180)}},65)}
+function enterApp(){ $('loginScreen').style.display='none';$('app').classList.add('active');$('profileName').textContent=user.name;$('profileEmail').textContent=user.email;$('profileRole').textContent=user.role==='developer'?'Developer terverifikasi':'Member · belum ada verifikasi developer';$('sidebarUser').textContent=user.name+' · '+user.email;$('devBadge').hidden=user.role!=='developer';chats=read(STORE.chats,[]).filter(c=>c.email===user.email);currentChat=null;newChat();greeting();renderHistory()}
+function greeting(){const h=new Date().toLocaleString('en-US',{timeZone:'Asia/Jakarta',hour:'numeric',hour12:false});const hour=Number(h);const words=settings.lang==='en'?['Good morning','Good afternoon','Good evening']:settings.lang==='jp'?['おはようございます','こんにちは','こんばんは']:['Selamat pagi','Selamat siang','Selamat malam'];const i=hour>=5&&hour<11?0:hour>=11&&hour<18?1:2;$('greeting').textContent=words[i]+', '+user.name}
+function logout(){localStorage.removeItem(STORE.session);location.reload()}
+$('logoutBtn').onclick=logout;
+function newChat(){currentChat={id:Date.now(),email:user?.email,title:'Chat baru',messages:[]};chats.unshift(currentChat);saveChats();renderHistory();$('chatArea').innerHTML='<div class="welcome" id="welcome"><div class="brand">Deep GPT</div><p id="greeting"></p><p class="muted">Tanyakan sesuatu untuk memulai percakapan.</p></div>';greeting();closePanels();$('chatInput').focus()}
+$('newChatBtn').onclick=newChat;
+function saveChats(){write(STORE.chats,chats)}
+function renderHistory(){$('historyList').innerHTML='';chats.forEach(c=>{const d=document.createElement('div');d.className='history-item';d.textContent=c.title||'Chat baru';d.onclick=()=>{currentChat=c;renderChat(c);toggleSidebar(false)};$('historyList').appendChild(d)})}
+function renderChat(c){$('chatArea').innerHTML='';c.messages.forEach(m=>appendBubble(m.role,m.text,false));if(!c.messages.length){$('chatArea').innerHTML='<div class="welcome"><div class="brand">Deep GPT</div><p>'+escapeHTML(c.title)+'</p></div>'}}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function appendBubble(role,text,save=true){const d=document.createElement('div');d.className='bubble '+(role==='user'?'user':'ai');d.textContent=text;$('chatArea').appendChild(d);$('chatArea').scrollTop=$('chatArea').scrollHeight;if(save&&currentChat){currentChat.messages.push({role,text});if(currentChat.title==='Chat baru'&&role==='user')currentChat.title=text.slice(0,36);saveChats();renderHistory()}}
+function typing(show){const old=$('typingIndicator');if(old)old.remove();if(show){const d=document.createElement('div');d.id='typingIndicator';d.className='typing';d.innerHTML='<i></i><i></i><i></i>';$('chatArea').appendChild(d);$('chatArea').scrollTop=$('chatArea').scrollHeight}}
+async function sendMessage(){const input=$('chatInput'),text=input.value.trim();if(!text)return;input.value='';if(!currentChat)newChat();if($('welcome'))$('welcome').remove();appendBubble('user',text);const lower=text.toLowerCase();if(lower==='/help'||lower==='/menu'){toggleHelp(true);return}
+if(lower.startsWith('/nsfw')){appendBubble('ai','Perintah ini tidak dapat digunakan untuk membuat konten seksual eksplisit atau membuka pakaian. Saya bisa membantu membuat gambar karakter berpakaian biasa atau desain non-eksplisit.');return}
+if(lower.startsWith('/no sensor')){appendBubble('ai','Saya tidak dapat membongkar sensor untuk menebak atau merekonstruksi bagian yang sengaja disembunyikan. Jika gambar milikmu, saya bisa membantu memperbaiki kualitas bagian yang memang terlihat.');return}
+if(lower.startsWith('/pin ')){const q=text.slice(5).trim();appendBubble('ai','Pencarian gambar untuk: '+q+'\nDemo lokal belum terhubung ke layanan pencarian.');return}
+if(lower.startsWith('/png ')){appendBubble('ai','Permintaan gambar diterima. Generator gambar belum terhubung pada file HTML mandiri ini; sambungkan layanan image-generation melalui backend untuk mengaktifkannya.');return}
+if(lower.startsWith('/hd')){appendBubble('ai','Fitur HD memerlukan mesin pemrosesan gambar/video. File HTML ini belum memiliki layanan tersebut, jadi belum bisa mengubah resolusi secara nyata.');return}
+typing(true);const answer=await askAI(text);typing(false);appendBubble('ai',answer)}
+$('sendBtn').onclick=sendMessage;$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendMessage()});
+async function askAI(prompt){const endpoint='';if(endpoint){try{const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:prompt,user:{name:user.name}})});if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();return data.reply||data.message||'Server tidak mengirim jawaban.'}catch(e){return 'Koneksi AI gagal: '+e.message}}
+return 'Antarmuka Deep GPT sudah berjalan, tetapi mesin AI belum tersambung. Satu file HTML tidak dapat menyediakan model AI terbaru secara mandiri. Hubungkan backend/API yang aman pada konfigurasi askAI() untuk mengaktifkan chat AI.'}
+function toggleSidebar(force){const open=force===undefined?!$('sidebar').classList.contains('open'):force;$('sidebar').classList.toggle('open',open);$('sidebarOverlay').classList.toggle('open',open)}
+$('menuBtn').onclick=()=>toggleSidebar();$('closeSidebar').onclick=()=>toggleSidebar(false);$('sidebarOverlay').onclick=()=>toggleSidebar(false);
+function toggleHelp(force){$('helpPopup').classList.toggle('open',force===undefined?!$('helpPopup').classList.contains('open'):force)}
+$('helpBtn').onclick=()=>toggleHelp();
+function closePanels(){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('open'));toggleHelp(false)}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('open'));
+document.querySelectorAll('.nav-item').forEach(n=>n.onclick=()=>{document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));n.classList.add('active');closePanels();const tab=n.dataset.tab;if(tab==='chat')return;if(tab==='settings')$('settingsPanel').classList.add('open');if(tab==='projects')$('projectsPanel').classList.add('open');if(tab==='empty')$('emptyPanel').classList.add('open')});
+function buildChoices(){const tc=$('themeChoices');THEMES.forEach(c=>{const b=document.createElement('button');b.className='theme-dot';b.style.background=c;b.title=c;b.onclick=()=>{settings.theme=c;applySettings();buildChoices()};if(c===settings.theme)b.classList.add('active');tc.appendChild(b)});const bc=$('bubbleChoices');BUBBLES.forEach(c=>{const b=document.createElement('button');b.className='bubble-dot'+(c===settings.bubble?' active':'');b.title=c==='glass'?'Glass':c;b.style.background=c==='glass'?'linear-gradient(135deg,#ffffff55,#ffffff08)':c;b.onclick=()=>{settings.bubble=c;applySettings();buildChoices()};bc.appendChild(b)})}
+$('brightness').oninput=e=>{settings.brightness=Number(e.target.value);applySettings()};$('fontSize').oninput=e=>{settings.font=Number(e.target.value);applySettings()};
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{settings.lang=b.dataset.lang;applySettings();greeting();toast('Bahasa diperbarui')});
+$('wallDefault').onclick=()=>{settings.wallpaper='';applySettings();toast('Wallpaper kembali ke default')};
+$('wallChoose').onclick=()=>$('wallInput').click();
+$('wallInput').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>3*1024*1024){toast('Pilih gambar maksimal 3 MB.');return}const r=new FileReader();r.onload=()=>{settings.wallpaper=r.result;applySettings();toast('Wallpaper disimpan di perangkat')};r.readAsDataURL(f)};
+$('wallDelete').onclick=()=>{settings.wallpaper='';applySettings();toast('Wallpaper tersimpan dihapus')};
+$('plusBtn').onclick=()=>{const choice=confirm('OK = Kirim foto\\nBatal = Pilih file');$('fileInput').dataset.kind=choice?'image':'file';(choice?$('imageInput'):$('fileInput')).click()};
+$('imageInput').onchange=handleFile;$('fileInput').onchange=handleFile;
+function handleFile(e){const f=e.target.files[0];if(!f)return;const row=document.createElement('div');row.className='file-row';const name=document.createElement('span');name.textContent='📎 '+f.name;const size=document.createElement('small');size.className='muted';size.textContent=Math.ceil(f.size/1024)+' KB';row.append(name,size);$('projectList').prepend(row);if(f.type.startsWith('image/')){const reader=new FileReader();reader.onload=()=>{const img=document.createElement('img');img.src=reader.result;img.className='preview';row.appendChild(img)};reader.readAsDataURL(f)}toast('File dipilih. Unggah ke AI memerlukan backend.');e.target.value=''}
+function init(){settings={...settings,...read(STORE.settings,{})};applySettings();buildChoices();const saved=read(STORE.session,null);if(saved){user=saved;enterApp()}else updateAuthUI()}
+init();
+</script>
 </body>
 </html>
